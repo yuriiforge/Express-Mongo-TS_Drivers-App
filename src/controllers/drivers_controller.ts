@@ -1,0 +1,78 @@
+import { Request, Response } from 'express';
+import { Driver } from '../models/driver';
+
+class DriverController {
+  async create(req: Request, res: Response): Promise<void> {
+    const data = req.body;
+
+    const newDriver = await Driver.create(data);
+
+    res.status(201).json(newDriver);
+  }
+
+  async getAll(req: Request, res: Response): Promise<void> {
+    try {
+      const drivers = await Driver.find();
+      res.status(200).json(drivers);
+    } catch (error: any) {
+      console.error(error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  }
+
+  async getOne(req: Request, res: Response): Promise<void> {
+    try {
+      const { id } = req.params;
+      const driver = await Driver.findById(id);
+      if (!driver) {
+        res.status(404).json({ error: 'Driver not found' });
+        return;
+      }
+      res.status(200).json(driver);
+    } catch (error: any) {
+      console.error(error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  }
+
+  async update(req: Request, res: Response): Promise<void> {
+    try {
+      const { id } = req.params;
+      const data = req.body;
+
+      const updatedDriver = await Driver.findByIdAndUpdate(id, data, {
+        new: true, // return the updated document
+        runValidators: true, // enforce schema validation
+      });
+
+      if (!updatedDriver) {
+        res.status(404).json({ error: 'Driver not found' });
+        return;
+      }
+
+      res.status(200).json(updatedDriver);
+    } catch (error: any) {
+      console.error(error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  }
+
+  async delete(req: Request, res: Response): Promise<void> {
+    try {
+      const { id } = req.params;
+      const deletedDriver = await Driver.findByIdAndDelete(id);
+
+      if (!deletedDriver) {
+        res.status(404).json({ error: 'Driver not found' });
+        return;
+      }
+
+      res.status(200).json({ message: 'Driver deleted successfully' });
+    } catch (error: any) {
+      console.error(error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  }
+}
+
+export default DriverController;
