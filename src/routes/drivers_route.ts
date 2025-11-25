@@ -18,4 +18,6 @@ router.get('/:id', (req, res) => driverController.getOne(req, res));
 router.patch('/:id', (req, res) => driverController.update(req, res));
 router.delete('/:id', (req, res) => driverController.delete(req, res));
 
+router.get('/', (req, res, next) => driverController.index(req, res, next));
+
 export default router;

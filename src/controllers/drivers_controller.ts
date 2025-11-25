@@ -1,7 +1,38 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { Driver } from '../models/driver';
 
 class DriverController {
+  async index(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { lng, lat, maxDistance } = req.query;
+
+      if (!lng || !lat || !maxDistance) {
+        return res.status(400).json({ error: 'Missing required query params' });
+      }
+
+      const nearbyDrivers = await Driver.aggregate([
+        {
+          $geoNear: {
+            near: {
+              type: 'Point',
+              coordinates: [
+                parseFloat(lng as string),
+                parseFloat(lat as string),
+              ],
+            },
+            spherical: true,
+            maxDistance: 200000,
+            distanceField: 'dist',
+          },
+        },
+      ]);
+
+      res.status(200).json(nearbyDrivers);
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async create(req: Request, res: Response): Promise<void> {
     const data = req.body;
 

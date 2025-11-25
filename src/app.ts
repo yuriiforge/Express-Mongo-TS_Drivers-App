@@ -1,8 +1,7 @@
-import express, { Express, NextFunction, Request, Response } from 'express';
+import express, { Express } from 'express';
 import cors from 'cors';
 import { connectDB } from './database/connect';
 import baseRouter from './routes/index';
-import driverRouter from './routes/drivers_route';
 import { errorHandler } from './middlewares/errorHandler';
 
 const app: Express = express();
